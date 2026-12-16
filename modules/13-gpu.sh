@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # GPU acceleration for apps inside i3 (WSL D3D12 bridge) + WebGL in Chrome.
-#  - start-i3 sets GALLIUM_DRIVER=d3d12 (Mesa otherwise picks llvmpipe = CPU)
+#  - the Chrome wrapper sets GALLIUM_DRIVER=d3d12 (Mesa otherwise picks llvmpipe = CPU);
+#    start-i3 only sets it session-wide with I3_GPU=1
 #  - Chrome is started with --use-angle=gl-egl (works with and without GLX)
 #    via ~/.local/bin/google-chrome and per-user copies of its .desktop files.
 # Re-run after Chrome updates its .desktop files.

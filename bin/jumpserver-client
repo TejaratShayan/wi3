@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# JumpServer Client (company PAM) inside Xephyr/i3.
+# It is a WebKitGTK app: Xephyr has no usable GPU/DMA-BUF path, so WebKit's
+# hardware rendering is turned off (otherwise the window can stay blank).
+# Opening a portal "Connect" link passes a jms://... URL as $1.
+# Its UI language defaults to "system"; with LANG=C.UTF-8 (WSL's default) it
+# finds no translation and most labels/buttons come out blank -> use English.
+case "${LANG:-C}" in C|C.*|POSIX) export LANG=en_US.UTF-8 LANGUAGE=en_US:en ;; esac
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export WEBKIT_DISABLE_COMPOSITING_MODE=1
+exec /usr/bin/JumpServerClient "$@"

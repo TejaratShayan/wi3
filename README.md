@@ -81,7 +81,8 @@ Machine-specific shell overrides go in `~/.zshrc.local` (not tracked).
 | `10-keyboard` | Persian/English typing via `fcitx5` + Vazirmatn font + polybar `EN`/`FA` indicator |
 | `11-external-drive` | Mounts Windows drive `E:` at `/mnt/transcend` via `/etc/fstab` (`nofail`) |
 | `12-dev-tools` | `glab` (apt), `uv`/`uvx` (checksum-verified release), `graphify` (`uv tool install graphifyy`) |
-| `13-gpu` | WSL D3D12 GPU bridge (`GALLIUM_DRIVER=d3d12`) + Chrome WebGL wrapper (`google-chrome`) |
+| `13-gpu` | Chrome WebGL wrapper (`google-chrome`, GPU via `GALLIUM_DRIVER=d3d12`); session-wide GPU only with `I3_GPU=1 start-i3` |
+| `14-jumpserver` | Company PAM: JumpServer Client 4.1.2 (`jms://` links, SSH in alacritty, RDP via xfreerdp), `ssh pam`, rofi entries; host/user from `~/.config/wi3/pam.env` |
 
 ---
 

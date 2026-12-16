@@ -150,9 +150,11 @@ export XDG_CURRENT_DESKTOP=X-Generic
 export XDG_SESSION_DESKTOP=i3
 # Persian/English typing through the fcitx5 input method (module 10-keyboard)
 export GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx SDL_IM_MODULE=fcitx
-# Real GPU through WSL's D3D12 bridge (otherwise Mesa uses llvmpipe = CPU,
-# and Chrome disables WebGL). See modules/13-gpu.sh.
-if [[ -e /dev/dxg && -e /usr/lib/wsl/lib/libd3d12.so ]]; then
+# GPU (GALLIUM_DRIVER=d3d12) is NOT enabled globally: every GL app would then
+# load the Windows GPU driver over 9p, which stalls under on-access antivirus
+# (Kaspersky) - alacritty hung on it. Only the Chrome wrapper enables it.
+# Opt in for a whole session: I3_GPU=1 start-i3
+if [[ ${I3_GPU:-0} == 1 && -e /dev/dxg && -e /usr/lib/wsl/lib/libd3d12.so ]]; then
   export GALLIUM_DRIVER=d3d12
 fi
 export TERMINAL=alacritty

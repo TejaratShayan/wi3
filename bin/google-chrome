@@ -11,4 +11,8 @@ ANGLE="${CHROME_ANGLE:-gl-egl}"
 args=()
 [[ $ANGLE != default ]] && args+=("--use-angle=$ANGLE")
 [[ ${CHROME_GPU_COMPOSITING:-0} == 1 ]] || args+=("--disable-gpu-compositing")
+# Real GPU only for Chrome (start-i3 no longer sets it globally).
+if [[ -e /dev/dxg && -e /usr/lib/wsl/lib/libd3d12.so ]]; then
+  export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
+fi
 exec /usr/bin/google-chrome-stable "${args[@]}" "$@"
