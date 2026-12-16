@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Merge a kubeconfig (e.g. one Freelens uses on Windows) into ~/.kube/config,
+# which kubectl and k9s read. Existing entries with the same names are kept
+# from the imported file; the old config is backed up first.
+#
+#   kube-import 'C:\Users\me\Desktop\cluster.yaml'    # Windows path is fine
+#   kube-import /mnt/c/Users/me/.kube/config
+#   kube-import --freelens          # every file Freelens on Windows syncs
+set -euo pipefail
+
+die() { echo "kube-import: $*" >&2; exit 1; }
+command -v kubectl >/dev/null || die "kubectl not found"
+
+to_linux() {   # accept C:\... paths as well
+  if [[ $1 == [A-Za-z]:\\* || $1 == [A-Za-z]:/* ]]; then wslpath -u "$1"; else printf '%s\n' "$1"; fi
+}
+
+freelens_files() {   # files/folders listed in Freelens' "Synced Items" + its own store
+  local winhome store
+  winhome="$(wslpath -u "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")"
+  store="$winhome/AppData/Roaming/Freelens"
+  [[ -d $store ]] || die "Freelens data not found in $store"
+  python3 - "$store" <<'PY' | while IFS= read -r p; do to_linux "$p"; done
+import json, os, sys
+store = sys.argv[1]
+paths = []
+try:
+    prefs = json.load(open(os.path.join(store, "lens-user-store.json")))["preferences"]
+    paths += [e["filePath"] for e in prefs.get("syncKubeconfigEntries", [])]
+except Exception:
+    pass
+try:
+    paths += [c["kubeConfigPath"] for c in json.load(open(os.path.join(store, "lens-cluster-store.json"))).get("clusters", [])]
+except Exception:
+    pass
+for p in dict.fromkeys(paths):
+    print(p)
+PY
+}
+
+srcs=()
+if [[ ${1:-} == --freelens ]]; then
+  while IFS= read -r p; do
+    if [[ -d $p ]]; then
+      for f in "$p"/*; do [[ -f $f ]] && srcs+=("$f"); done
+    elif [[ -f $p ]]; then
+      srcs+=("$p")
+    fi
+  done < <(freelens_files)
+else
+  (($#)) || die "usage: kube-import <kubeconfig>... | --freelens"
+  for a in "$@"; do srcs+=("$(to_linux "$a")"); done
+fi
+((${#srcs[@]})) || die "no kubeconfig files found"
+
+mkdir -p "$HOME/.kube"; chmod 700 "$HOME/.kube"
+dst="$HOME/.kube/config"
+valid=()
+for f in "${srcs[@]}"; do
+  [[ -r $f ]] || die "cannot read $f"
+  if [[ -n "$(KUBECONFIG="$f" kubectl config get-contexts -o name 2>/dev/null)" ]]; then
+    valid+=("$f")
+  else
+    echo "kube-import: skipping $f (not a kubeconfig)" >&2
+  fi
+done
+((${#valid[@]})) || die "no valid kubeconfig files"
+
+if [[ -s $dst ]]; then
+  cp -p "$dst" "$dst.bak.$(date +%Y%m%d%H%M%S)"
+fi
+# imported files first: on a name clash their entries win
+chain="$(IFS=:; echo "${valid[*]}")"
+[[ -s $dst ]] && chain="$chain:$dst"
+tmp="$(mktemp "$HOME/.kube/config.XXXXXX")"
+KUBECONFIG="$chain" kubectl config view --flatten > "$tmp"
+chmod 600 "$tmp"; mv "$tmp" "$dst"
+
+echo "Imported ${#valid[@]} file(s) into $dst. Contexts:"
+kubectl config get-contexts

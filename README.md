@@ -83,6 +83,7 @@ Machine-specific shell overrides go in `~/.zshrc.local` (not tracked).
 | `12-dev-tools` | `glab` (apt), `uv`/`uvx` (checksum-verified release), `graphify` (`uv tool install graphifyy`) |
 | `13-gpu` | Chrome WebGL wrapper (`google-chrome`, GPU via `GALLIUM_DRIVER=d3d12`); session-wide GPU only with `I3_GPU=1 start-i3` |
 | `14-jumpserver` | Company PAM: JumpServer Client 4.1.2 (`jms://` links, SSH in alacritty, RDP via xfreerdp), `ssh pam`, rofi entries; host/user from `~/.config/wi3/pam.env` |
+| `15-kubernetes` | `kubectl` + `k9s` (checksum-verified releases) and `kube-import` (merge kubeconfigs, `--freelens` pulls the ones Freelens uses on Windows) |
 
 ---
 
